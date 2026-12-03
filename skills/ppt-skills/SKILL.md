@@ -295,6 +295,7 @@ description: "Create, redesign, and quality-check polished, editable PowerPoint 
 
 ## Reference guides
 
-- [Source Intake & Asset Discovery](references/source-intake-and-asset-discovery.md)\n- [Design System Extraction](references/design-system-extraction.md)
+- [Source Intake & Asset Discovery](references/source-intake-and-asset-discovery.md)
+- [Design System Extraction](references/design-system-extraction.md)
 - [Story Architecture](references/story-architecture.md)
 - [Visual QA Checklist](references/visual-qa-checklist.md)
