@@ -10,7 +10,7 @@
 
 ### Presentation Skills
 
-- [ppt-skills](ppt-skills/SKILL.md)：面向科研答辩、技术汇报、职业规划、项目路演和商业演示的 Presentation Engineering 工作流。
+- [ppt-skills](ppt-skills/SKILL.md)：强制先完成主来源确认、参考内容准备、GitHub/论文素材搜集、内容—证据—素材映射和针对性用户访谈，再进入叙事设计与制作。
 
 ## Conventions
 
