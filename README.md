@@ -24,7 +24,7 @@ skills/
 | Skill | Description |
 | --- | --- |
 | [Research Idea Crafting](skills/research-skills/research-idea-crafting/SKILL.md) | 科研选题、创新性判断、论文 Story 构建与实验论证。 |
-| [PPT Skills / Presentation Engineering](skills/ppt-skills/SKILL.md) | 先建立参考内容包、搜集原始素材并向用户核实缺口，再完成叙事、视觉设计、可编辑制作和逐页渲染质检。 |
+| [PPT Skills / Presentation Engineering](skills/ppt-skills/SKILL.md) | 适用于多种演示任务：先确定任务对应的内容主来源，搜集并核验参考内容与原始素材，针对缺口访谈用户，再完成叙事、视觉设计、可编辑制作和逐页渲染质检。 |
 
 ## How to use
 

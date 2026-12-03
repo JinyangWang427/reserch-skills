@@ -10,7 +10,7 @@
 
 ### Presentation Skills
 
-- [ppt-skills](ppt-skills/SKILL.md)：强制先完成主来源确认、参考内容准备、GitHub/论文素材搜集、内容—证据—素材映射和针对性用户访谈，再进入叙事设计与制作。
+- [ppt-skills](ppt-skills/SKILL.md)：适用于科研、技术、商业、产品、教学、求职等多种演示任务；先确认任务来源层级，搜集和核验参考内容与素材，建立内容—证据—素材映射并针对缺口访谈用户，再进入叙事设计与制作。
 
 ## Conventions
 
