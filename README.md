@@ -14,6 +14,7 @@ skills/
 └── ppt-skills/
     ├── SKILL.md
     └── references/
+        ├── source-intake-and-asset-discovery.md
         ├── design-system-extraction.md
         ├── story-architecture.md
         └── visual-qa-checklist.md
