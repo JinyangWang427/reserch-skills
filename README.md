@@ -1,17 +1,37 @@
-# reserch-skills
+# Skills
 
-A collection of AI agent skills for scientific research.
+A curated collection of reusable AI agent skills for research and presentation engineering.
 
-个人科研 Skills 仓库，用于积累和复用科研方法论及 AI Agent 工作流程。
+个人 Skills 仓库：把可复用的科研方法论、内容组织方法和交付工作流沉淀为独立 Skill。
 
-## Skills
+## Repository structure
+
+```text
+skills/
+├── research-skills/
+│   └── research-idea-crafting/
+│       └── SKILL.md
+└── ppt-skills/
+    ├── SKILL.md
+    └── references/
+        ├── design-system-extraction.md
+        ├── story-architecture.md
+        └── visual-qa-checklist.md
+```
+
+## Skill index
 
 | Skill | Description |
 | --- | --- |
-| [research-idea-crafting](research-idea-crafting/SKILL.md) | 科研选题、创新性评估、论文 Story 构建及实验论证。 |
+| [Research Idea Crafting](skills/research-skills/research-idea-crafting/SKILL.md) | 科研选题、创新性判断、论文 Story 构建与实验论证。 |
+| [PPT Skills / Presentation Engineering](skills/ppt-skills/SKILL.md) | 从资料审阅、叙事设计、视觉系统、可编辑制作为到逐页渲染质检的完整演示文稿工作流。 |
 
-## Usage
+## How to use
 
-Each skill lives in its own directory and includes a `SKILL.md` file. Copy the skill directory into your agent's supported skills directory or provide its `SKILL.md` as instructions.
+Each skill is self-contained and has a SKILL.md entry point. Copy the relevant skill directory into the skills location supported by your agent, or provide its SKILL.md as task instructions. Reference documents linked by a skill should be kept alongside it.
 
-每个 Skill 独立维护，新增 Skill 时创建对应目录并更新上方索引。
+新增 Skill 时，请在 skills/ 下建立独立目录，并同步更新本 README 与 skills/README.md。
+
+---
+
+The GitHub repository keeps its existing name for link stability; the reusable skill collection is organized under the top-level `skills/` directory.
