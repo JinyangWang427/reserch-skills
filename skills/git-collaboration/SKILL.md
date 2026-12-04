@@ -1,25 +1,22 @@
 ---
 name: git-collaboration
-description: Resolve shared Git repository synchronization conflicts and coordinate with a zero-token background git-syncr guard. Use when a pending conflict report exists, when Git push/pull reports divergence, or when asked to safely synchronize concurrent development. Do not launch an AI for routine synchronization.
+description: Resolve Git merge or rebase conflicts and divergent histories when explicitly asked or when normal development encounters a failed pull or push. Do not invoke for routine synchronization, repository discovery, or background service configuration.
 ---
 
-# Git collaboration
+# Git collaboration: conflict resolution only
 
-## Agent rules
+Routine scanning, fetching, fast-forward pulling, and scheduling are handled independently by the user's git-syncr installation. This skill never installs, configures, starts, stops, or replaces that service, scans other repositories, or launches an AI session. Do not read routine synchronization logs or poll for work. Use this skill only for a concrete Git conflict or a failed synchronization requiring resolution in the current repository.
 
-- Work only on the explicitly requested repository and tracked branch. Do not install or reconfigure background services unless requested.
-- Before editing, read the pending report with `python3 <skill>/scripts/collab.py --repo "$PWD" status` (read-only). Use `git status`, `git log --left-right HEAD...@{upstream}`, `git diff` and the merge base to understand both changes. A version divergence is not necessarily a textual conflict.
-- If using a guarded terminal session, its launcher already holds the cooperative lock. Do not run the guard's `run` command recursively or start another sync process inside that session.
-- If actual conflict exists, preserve both sides' intent, resolve only relevant files, run the project's trusted smoke test, and report the result. Ask before choosing incompatible public interfaces or model architecture. Never force-push, discard changes, or automatically push from a background service. Do not automatically commit unrelated business edits.
-- If a smoke test failed, inspect the preserved merge state. Do not blindly abort a merge after subsequent edits. Finish or abort deliberately after checking what will be lost. Push only as part of the user's normal authorized development workflow.
-- No AI calls, autonomous agents, or periodic prompting are required by this skill. A pending report is read on the next normal session; routine Git operations are silent.
+## Resolution procedure
 
-## Human setup (Linux/macOS)
+1. Confirm the target repository and branch. Inspect `git status`, existing merge/rebase state, the upstream, and both sides' commits and diffs. Preserve all uncommitted work. If a merge or rebase is already in progress, inspect and resolve that operation rather than starting another. For a new integration, fetch the intended upstream, inspect the merge base, and use `git merge-tree --write-tree HEAD @{upstream}` where supported to distinguish a textual conflict from merely divergent history. Do not treat dirty worktrees, missing upstreams, network failures, or authentication failures as merge conflicts.
+2. Before modifying files, confirm no concurrent Agent, experiment, or background sync is operating on this working tree; coordinate a temporary pause with the user if necessary. Do not modify the synchronization configuration yourself. If uncommitted work or another operation prevents safe integration, stop and explain the blocker.
+3. Prefer native Git integration when both sides can be merged without conflicts. If there is an actual conflict, inspect the base, local and incoming changes and preserve both sides' intent. Resolve only relevant files. Do not blindly select ours/theirs. Ask before choosing between incompatible model architectures, public interfaces, or ambiguous design decisions.
+4. Inspect the resulting diff and unresolved paths, run the project's existing relevant smoke tests, and verify the final repository status. If tests fail, preserve the work and report the failure; do not silently discard changes. Complete the merge or rebase only when safe and consistent with the user's normal workflow.
+5. Report the affected files, resolution decisions, tests and remaining blockers concisely. Push only when authorized by the user's normal development workflow. Never force-push, use reset --hard, discard local work, commit unrelated changes, or overwrite colleagues' changes.
 
-See `SETUP.md` for manual install and guarded mode. The original git-syncr daemon has no cooperative Agent lock. For a live development clone, never run its unmodified timer alongside the guard. Use only a single guard scheduler and launch all writers/experiments under its lock, or use report-only mode. IDE extensions do not automatically acquire the lock. This is cooperative, not an enforced OS file lock.
+## Scope boundary
 
-## Validation
+A failed fast-forward can mean divergent commits even if Git can merge them without textual conflicts. Diagnose before using AI to edit files. Normal successful pulls need no Agent involvement. This skill does not automatically receive git-syncr notifications; invoke it when a relevant failure is surfaced during normal development or explicitly reported by the user.
 
-`python3 -m unittest discover -s <skill>/tests -v` runs local temporary Git repository tests. The npm delegate is mocked with Git fast-forward behavior; install/service/real-package integration must be checked on the target machine.
-
-For multiple clones at arbitrary paths, see SETUP.md section 6 and scripts/multi.py. It uses native Git per repository instead of the global git-syncr scanner; no additional AI calls. Do not run both schedulers over the same clones.
+Older scripts and SETUP.md in this directory describe optional guarded synchronization experiments; they are not required for this conflict-only skill and must not be invoked as part of it.
