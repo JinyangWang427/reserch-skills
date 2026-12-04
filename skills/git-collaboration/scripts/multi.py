@@ -38,8 +38,11 @@ def sweep(entries, enable_apply=False):
         try:
             guard = Guard(path)
             state = guard.tick(apply=enable_apply and apply, smoke=smoke, backend="git")
-        except (OSError, ValueError, subprocess.CalledProcessError) as e:
-            state = f"operational-error:{type(e).__name__}"
+        except subprocess.CalledProcessError as e:
+            detail = (e.stderr or "").strip().splitlines()
+            state = f"operational-error: {detail[0][:300] if detail else type(e).__name__}"
+        except (OSError, ValueError) as e:
+            state = f"operational-error: {str(e)[:300]}"
         yield str(path), state
 
 
