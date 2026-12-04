@@ -21,3 +21,5 @@ See `SETUP.md` for manual install and guarded mode. The original git-syncr daemo
 ## Validation
 
 `python3 -m unittest discover -s <skill>/tests -v` runs local temporary Git repository tests. The npm delegate is mocked with Git fast-forward behavior; install/service/real-package integration must be checked on the target machine.
+
+For multiple clones at arbitrary paths, see SETUP.md section 6 and scripts/multi.py. It uses native Git per repository instead of the global git-syncr scanner; no additional AI calls. Do not run both schedulers over the same clones.
