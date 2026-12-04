@@ -73,3 +73,33 @@ Copy `git-collaboration/` into your chosen Agent skills directory (Claude Code: 
 ## 5. Stop/uninstall
 
 Stop the guard with Ctrl-C or the systemd stop command above. Ensure no guarded sessions remain. Remove the copied Skill if desired. For upstream git-syncr uninstall, stop its own timer via its menu and use `npm uninstall -g git-syncr`. The guard does not modify the repo's tracked files for installation and stores reports/lock in the Git metadata directory. Do not delete the lock file while any guard or session is active.
+
+## 6. Multiple repositories (recommended for scattered project directories)
+
+The multi manager is a single polling process with an explicit allowlist and per-repo cooperative locks. It uses Git directly (fetch then merge --ff-only to the fetched commit), rather than invoking git-syncr's directory-wide scanner. It requires no Node/npm configuration. Original single-repo mode remains available. Stop any existing sync scheduler touching these clones before starting.
+
+Create a private local JSON file, e.g. ~/.config/git-collaboration/repos.json:
+
+```json
+[
+  {"path": "~/project/Uni-JEPA", "apply": false},
+  {"path": "/cpfsprod/kingyoung.wang/paper/diffworld", "apply": false}
+]
+```
+
+Set each path to an actual Git root. Start with both apply flags false. Check once:
+
+```bash
+M="$HOME/reserch-skills/skills/git-collaboration/scripts/multi.py"
+C="$HOME/.config/git-collaboration/repos.json"
+python3 "$M" --config "$C" once
+```
+
+After checking the output, run one watcher (including on containers without systemd):
+
+```bash
+nohup python3 -u "$M" --config "$C" --interval 30 --apply watch > "$HOME/.config/git-collaboration/watch.log" 2>&1 </dev/null &
+echo $! > "$HOME/.config/git-collaboration/watch.pid"
+```
+
+Only entries with apply=true can mutate working trees, and only when the global --apply flag is present. Set apply=true only after ensuring all writers/experiments use the cooperative lock wrapper described above. For GUI agents without that lock, keep apply=false. Add/remove entries by editing the JSON (reloaded every sweep; write atomically). Optional smoke is a trusted local command per repo; without it divergent histories that merge cleanly are deferred. A repo that is busy, dirty or has a conflict does not prevent other repos being checked. The polling is sequential, so network delays can extend the cycle; a stopped container will not restart the watcher automatically. Conflict reports are written under each clone's Git metadata as before; the watcher never starts an AI. Check the log and status command; no desktop notification is installed. To stop, verify the saved PID belongs to this watcher before sending TERM. Do not stop while a merge or smoke test is running.
