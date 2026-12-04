@@ -74,8 +74,12 @@ class Collaboration(unittest.TestCase):
     def test_dirty(self):
         self.remote_edit()
         (self.b / 'uncommitted').write_text('keep')
-        self.assertEqual(self.g.tick(), 'dirty')
+        head = self.git(self.b, 'rev-parse', 'HEAD')
+        self.assertEqual(self.g.tick(True, backend='git'), 'dirty-behind')
+        self.assertEqual(self.git(self.b, 'rev-parse', '@{upstream}'), self.git(self.a, 'rev-parse', 'HEAD'))
+        self.assertEqual(self.git(self.b, 'rev-parse', 'HEAD'), head)
         self.assertEqual((self.b / 'uncommitted').read_text(), 'keep')
+        self.assertFalse((self.b / 'remote.txt').exists())
 
     def test_busy(self):
         self.remote_edit()
@@ -151,6 +155,13 @@ class Collaboration(unittest.TestCase):
             self.assertEqual(dict(multi.sweep([(self.b, True, 'true')], True))[str(self.b)], 'conflict')
         self.assertTrue(self.g.report.exists())
         self.assertTrue(self.g.clean())
+
+    def test_multi_invalid_repo_diagnostic(self):
+        invalid = self.b.parent / "not-a-repo"
+        invalid.mkdir()
+        states = dict(multi.sweep([(invalid, False, None), (self.b, False, None)]))
+        self.assertIn("not a git repository", states[str(invalid)])
+        self.assertEqual(states[str(self.b)], "up-to-date")
 
     def test_fetch_failure_recovers(self):
         self.remote_edit()
