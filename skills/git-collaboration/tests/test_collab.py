@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import collab
+import multi
 
 
 class Collaboration(unittest.TestCase):
@@ -121,6 +122,35 @@ class Collaboration(unittest.TestCase):
         self.assertEqual(self.git(self.b, 'rev-parse', 'HEAD'), head)
         self.assertEqual(self.g.tick(), 'operation-in-progress')
         self.assertTrue(self.g.report.exists())
+
+    def test_multi_native_independent(self):
+        self.remote_edit()
+        c = self.b.parent / 'c'
+        # A third clone at the old commit, tracking the same upstream.
+        self.git(self.b.parent, 'clone', str(self.bare), str(c))
+        self.git(c, 'reset', '--hard', self.git(self.b, 'rev-parse', 'HEAD'))
+        entries = [(self.b, True, None), (c, True, None)]
+        with self.g.lock():
+            states = dict(multi.sweep(entries, True))
+        self.assertEqual(states[str(self.b)], 'busy')
+        self.assertEqual(states[str(c)], 'synced')
+        self.assertFalse((self.b / 'remote.txt').exists())
+        self.assertTrue((c / 'remote.txt').exists())
+
+    def test_multi_default_is_read_only(self):
+        self.remote_edit()
+        self.assertEqual(dict(multi.sweep([(self.b, True, None)]))[str(self.b)], 'behind')
+        self.assertFalse((self.b / 'remote.txt').exists())
+        self.assertEqual(dict(multi.sweep([(self.b, False, None)], True))[str(self.b)], 'behind')
+        self.assertEqual(dict(multi.sweep([(self.b, True, None)], True))[str(self.b)], 'synced')
+
+    def test_multi_conflict_and_merge(self):
+        self.remote_edit('same.txt', 'remote\n')
+        self.local_edit('same.txt', 'local\n')
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(dict(multi.sweep([(self.b, True, 'true')], True))[str(self.b)], 'conflict')
+        self.assertTrue(self.g.report.exists())
+        self.assertTrue(self.g.clean())
 
     def test_fetch_failure_recovers(self):
         self.remote_edit()
