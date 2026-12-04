@@ -84,7 +84,9 @@ class Guard:
             raise ValueError("Use a normal clone, not a linked worktree")
         # The original timer must be stopped manually. All writers must honor our lock.
 
-    def tick(self, apply=False, smoke=None):
+    def tick(self, apply=False, smoke=None, backend="syncr"):
+        if backend not in ("syncr", "git"):
+            raise ValueError("Unknown backend")
         with self.lock() as acquired:
             if not acquired:
                 return "busy"
@@ -110,11 +112,14 @@ class Guard:
                 self.clear()
                 if not apply:
                     return "behind"
-                self.verify_syncr_scope()
-                p = cmd(["git-syncr", "--verbose"], self.repo, check=False)
+                if backend == "syncr":
+                    self.verify_syncr_scope()
+                    p = cmd(["git-syncr", "--verbose"], self.repo, check=False)
+                else:
+                    p = self.git("merge", "--ff-only", remote, check=False)
                 now = self.git("rev-parse", "HEAD").stdout.strip()
                 if p.returncode or now != remote:
-                    return "syncr-not-confirmed"
+                    return "syncr-not-confirmed" if backend == "syncr" else "ff-not-confirmed"
                 return "synced"
             plan = self.git("merge-tree", "--write-tree", head, remote, check=False)
             if plan.returncode == 1:
@@ -126,7 +131,8 @@ class Guard:
             if not apply or not smoke:
                 self.clear()
                 return "mergeable"  # No AI needed; defer until explicit smoke configuration.
-            self.verify_syncr_scope()
+            if backend == "syncr":
+                self.verify_syncr_scope()
             merge = self.git("merge", "--no-commit", "--no-ff", "--no-edit", remote, check=False)
             if merge.returncode:
                 self.alert("merge-error", head, remote, merge.stdout + merge.stderr)
