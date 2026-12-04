@@ -93,18 +93,18 @@ class Guard:
             head = self.git("rev-parse", "HEAD").stdout.strip()
             if self.in_progress():
                 return "operation-in-progress"
-            if not self.clean():
-                return "dirty"
             if not self.git("symbolic-ref", "-q", "HEAD", check=False).returncode == 0:
                 return "detached"
             upstream = self.git("rev-parse", "--symbolic-full-name", "@{upstream}", check=False)
             if upstream.returncode:
                 return "no-upstream"
-            fetch = self.git("fetch", check=False)
+            fetch = self.git("fetch", "--no-auto-gc", "--no-write-fetch-head", check=False)
             if fetch.returncode:
                 return "fetch-failed"  # Network/auth failures never invoke an agent.
             remote = self.git("rev-parse", "@{upstream}").stdout.strip()
             ahead, behind = map(int, self.git("rev-list", "--left-right", "--count", f"{head}...{remote}").stdout.split())
+            if not self.clean():
+                return "dirty-diverged" if ahead and behind else "dirty-behind" if behind else "dirty"
             if not behind:
                 self.clear()
                 return "up-to-date" if not ahead else "ahead"
