@@ -12,6 +12,10 @@
 
 - [ppt-skills](ppt-skills/SKILL.md)：适用于科研、技术、商业、产品、教学、求职等多种演示任务；先确认任务来源层级，搜集和核验参考内容与素材，建立内容—证据—素材映射并针对缺口访谈用户，再进入叙事设计与制作。
 
+### Training & Engineering Skills
+
+- [train](train/SKILL.md)：通用深度学习训练与评测全链路速度优化 SOP（预热测速、存储与解码打满 CPU、Batch/精度/融合打满 GPU、DDP 与 ETA 估算、Val/Eval 对齐 Train 吞吐）。
+
 ## Conventions
 
 - 每个具体 Skill 使用独立文件夹，并以 SKILL.md 作为入口。
